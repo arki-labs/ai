@@ -1,0 +1,1 @@
+{"version":3,"file":"scan-regex.js","sourceRoot":"","sources":["../../../src/safety/scan-regex.ts"],"names":[],"mappings":"AAAA;;;;;;GAMG;AAEH,yHAAyH;AACzH,MAAM,UAAU,SAAS,CAAC,OAAe;IACvC,OAAO,IAAI,MAAM,CAAC,OAAO,CAAC,MAAM,EAAE,GAAG,OAAO,CAAC,KAAK,CAAC,UAAU,CAAC,OAAO,EAAE,EAAE,CAAC,GAAG,CAAC,CAAC;AACjF,CAAC"}

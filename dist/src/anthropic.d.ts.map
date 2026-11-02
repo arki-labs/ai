@@ -1,0 +1,1 @@
+{"version":3,"file":"anthropic.d.ts","sourceRoot":"","sources":["../../src/anthropic.ts"],"names":[],"mappings":"AAAA;;;GAGG;AACH,OAAO,KAAK,EAAE,iBAAiB,EAAE,yBAAyB,EAAE,MAAM,mBAAmB,CAAC;AAKtF,cAAc,mBAAmB,CAAC;AAElC;;;;GAIG;AACH,wBAAgB,eAAe,CAAC,QAAQ,GAAE,yBAA8B,GAAG,iBAAiB,CAI3F;AAED,4FAA4F;AAC5F,eAAO,MAAM,SAAS,mBAAoB,CAAC"}

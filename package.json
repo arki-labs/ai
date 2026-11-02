@@ -1,0 +1,262 @@
+{
+  "files": [
+    "dist/src/**",
+    "!dist/src/**/*.test.*",
+    "src/**",
+    "!src/**/*.test.*",
+    "!src/**/*.spec.*",
+    "docs/agent-guide.md",
+    "docs/reference.md",
+    "docs/recipes/**",
+    "llms.txt",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md",
+    "package.json",
+    "dist/api.json",
+    "dist/errors.json",
+    "dist/api-names/**"
+  ],
+  "name": "@arki/ai",
+  "version": "0.2.1",
+  "description": "Local-first AI for TypeScript apps: provider-agnostic generation, embeddings, a vector index with erasure, and a tool-loop runtime.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/arki-labs/arki.git"
+  },
+  "homepage": "https://arki.dev",
+  "bugs": {
+    "url": "https://github.com/arki-labs/arki/issues"
+  },
+  "keywords": [
+    "arki",
+    "typescript",
+    "ai",
+    "llm",
+    "embeddings",
+    "rag",
+    "agents"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/src/index.d.ts",
+      "import": "./dist/src/index.js",
+      "default": "./dist/src/index.js"
+    },
+    "./react": {
+      "types": "./dist/src/react/index.d.ts",
+      "import": "./dist/src/react/index.js",
+      "default": "./dist/src/react/index.js"
+    },
+    "./react/index": {
+      "types": "./dist/src/react/index.d.ts",
+      "import": "./dist/src/react/index.js",
+      "default": "./dist/src/react/index.js"
+    },
+    "./react/md": {
+      "types": "./dist/src/react/md.d.ts",
+      "import": "./dist/src/react/md.js",
+      "default": "./dist/src/react/md.js"
+    },
+    "./cost": {
+      "types": "./dist/src/cost/index.d.ts",
+      "import": "./dist/src/cost/index.js",
+      "default": "./dist/src/cost/index.js"
+    },
+    "./safety": {
+      "types": "./dist/src/safety/index.d.ts",
+      "import": "./dist/src/safety/index.js",
+      "default": "./dist/src/safety/index.js"
+    },
+    "./dot": {
+      "types": "./dist/src/dot/index.d.ts",
+      "import": "./dist/src/dot/index.js",
+      "default": "./dist/src/dot/index.js"
+    },
+    "./testing": {
+      "types": "./dist/src/testing/index.d.ts",
+      "import": "./dist/src/testing/index.js",
+      "default": "./dist/src/testing/index.js"
+    },
+    "./drizzle": {
+      "types": "./dist/src/drizzle/index.d.ts",
+      "import": "./dist/src/drizzle/index.js",
+      "default": "./dist/src/drizzle/index.js"
+    },
+    "./drizzle/sqlite": {
+      "types": "./dist/src/drizzle/sqlite.d.ts",
+      "import": "./dist/src/drizzle/sqlite.js",
+      "default": "./dist/src/drizzle/sqlite.js"
+    },
+    "./env": {
+      "types": "./dist/src/env.d.ts",
+      "import": "./dist/src/env.js",
+      "default": "./dist/src/env.js"
+    },
+    "./sdk": {
+      "types": "./dist/src/sdk.d.ts",
+      "import": "./dist/src/sdk.js",
+      "default": "./dist/src/sdk.js"
+    },
+    "./anthropic": {
+      "types": "./dist/src/anthropic.d.ts",
+      "import": "./dist/src/anthropic.js",
+      "default": "./dist/src/anthropic.js"
+    },
+    "./google": {
+      "types": "./dist/src/google.d.ts",
+      "import": "./dist/src/google.js",
+      "default": "./dist/src/google.js"
+    },
+    "./groq": {
+      "types": "./dist/src/groq.d.ts",
+      "import": "./dist/src/groq.js",
+      "default": "./dist/src/groq.js"
+    },
+    "./mistral": {
+      "types": "./dist/src/mistral.d.ts",
+      "import": "./dist/src/mistral.js",
+      "default": "./dist/src/mistral.js"
+    },
+    "./openai": {
+      "types": "./dist/src/openai.d.ts",
+      "import": "./dist/src/openai.js",
+      "default": "./dist/src/openai.js"
+    },
+    "./mastra": {
+      "types": "./dist/src/mastra.d.ts",
+      "import": "./dist/src/mastra.js",
+      "default": "./dist/src/mastra.js"
+    },
+    "./transcription": {
+      "types": "./dist/src/transcription.d.ts",
+      "import": "./dist/src/transcription.js",
+      "default": "./dist/src/transcription.js"
+    },
+    "./validation": {
+      "types": "./dist/src/validation.d.ts",
+      "import": "./dist/src/validation.js",
+      "default": "./dist/src/validation.js"
+    },
+    "./zod": {
+      "types": "./dist/src/zod.d.ts",
+      "import": "./dist/src/zod.js",
+      "default": "./dist/src/zod.js"
+    },
+    "./runtime/index": {
+      "types": "./dist/src/runtime/index.d.ts",
+      "import": "./dist/src/runtime/index.js",
+      "default": "./dist/src/runtime/index.js"
+    },
+    "./ai-service/types": {
+      "types": "./dist/src/ai-service/types.d.ts",
+      "import": "./dist/src/ai-service/types.js",
+      "default": "./dist/src/ai-service/types.js"
+    },
+    "./ai-service/structured-generation": {
+      "types": "./dist/src/ai-service/structured-generation.d.ts",
+      "import": "./dist/src/ai-service/structured-generation.js",
+      "default": "./dist/src/ai-service/structured-generation.js"
+    },
+    "./capabilities/ask": {
+      "types": "./dist/src/capabilities/ask.d.ts",
+      "import": "./dist/src/capabilities/ask.js",
+      "default": "./dist/src/capabilities/ask.js"
+    },
+    "./capabilities/episode-analysis": {
+      "types": "./dist/src/capabilities/episode-analysis.d.ts",
+      "import": "./dist/src/capabilities/episode-analysis.js",
+      "default": "./dist/src/capabilities/episode-analysis.js"
+    },
+    "./capabilities/pips": {
+      "types": "./dist/src/capabilities/pips.d.ts",
+      "import": "./dist/src/capabilities/pips.js",
+      "default": "./dist/src/capabilities/pips.js"
+    },
+    "./capabilities/queue": {
+      "types": "./dist/src/capabilities/queue.d.ts",
+      "import": "./dist/src/capabilities/queue.js",
+      "default": "./dist/src/capabilities/queue.js"
+    },
+    "./capabilities/podhop": {
+      "types": "./dist/src/capabilities/podhop.d.ts",
+      "import": "./dist/src/capabilities/podhop.js",
+      "default": "./dist/src/capabilities/podhop.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "types": "./dist/src/index.d.ts",
+  "dependencies": {
+    "@ai-sdk/anthropic": "^4.0.76",
+    "@ai-sdk/google": "^4.0.92",
+    "@ai-sdk/groq": "^4.0.58",
+    "@ai-sdk/mistral": "^4.0.61",
+    "@ai-sdk/openai": "^4.0.89",
+    "@ai-sdk/otel": "^1.0.133",
+    "@arki/async": "0.3.0",
+    "@arki/contracts": "0.4.1",
+    "@arki/embeddings": "0.1.0",
+    "@arki/env": "0.2.0",
+    "@arki/failure": "0.3.0",
+    "@arki/log": "0.4.0",
+    "@arki/schema": "0.3.0",
+    "@opentelemetry/api": "^1.9.1",
+    "@qdrant/js-client-rest": "^1.19.0",
+    "ai": "^7.0.133",
+    "ai-sdk-ollama": "^4.4.0",
+    "zod": "4.6.5"
+  },
+  "peerDependencies": {
+    "@ai-sdk/react": "^4.0.136",
+    "@arki/db": "^0.5.1",
+    "@arki/dot": "^0.10.0",
+    "@mastra/core": "1.37.1",
+    "drizzle-orm": "^1.0.0-rc.4",
+    "react": "^19.3.0",
+    "react-dom": "^19.3.0",
+    "react-markdown": "^10.1.0",
+    "remark-gfm": "^4.0.1",
+    "streamdown": "^1.6.11"
+  },
+  "peerDependenciesMeta": {
+    "@ai-sdk/react": {
+      "optional": true
+    },
+    "@arki/db": {
+      "optional": true
+    },
+    "@arki/dot": {
+      "optional": true
+    },
+    "@mastra/core": {
+      "optional": true
+    },
+    "drizzle-orm": {
+      "optional": true
+    },
+    "react": {
+      "optional": true
+    },
+    "react-dom": {
+      "optional": true
+    },
+    "react-markdown": {
+      "optional": true
+    },
+    "remark-gfm": {
+      "optional": true
+    },
+    "streamdown": {
+      "optional": true
+    }
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  }
+}
