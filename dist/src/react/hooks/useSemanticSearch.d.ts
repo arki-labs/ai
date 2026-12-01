@@ -1,4 +1,3 @@
-import { z } from 'zod';
 import type { RuntimeFailure } from '../../runtime/types.js';
 import type { SearchMode } from '../../types.js';
 export type SearchResult<TMetadata = Record<string, unknown>> = {
@@ -8,14 +7,6 @@ export type SearchResult<TMetadata = Record<string, unknown>> = {
     highlights?: string[];
     metadata?: TMetadata;
 };
-/** A {@link SearchResult} as the search endpoint sends it. A two-way type test locks it to the type. */
-export declare const searchResultSchema: z.ZodObject<{
-    id: z.ZodString;
-    score: z.ZodNumber;
-    data: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodUnknown>>;
-    highlights: z.ZodOptional<z.ZodArray<z.ZodString>>;
-    metadata: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodUnknown>>;
-}, z.core.$strip>;
 export type SearchFilters = Record<string, string | number | boolean | string[] | number[]>;
 export type UseSemanticSearchOptions = {
     apiEndpoint?: string;

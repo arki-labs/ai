@@ -7,7 +7,7 @@
  *
  * @module cost/estimator
  */
-import { calculateLLMCost, estimateTokens, estimateTokensFromWords, getModelPricing, hasKnownPricing, priceOf, } from './pricing.js';
+import { DEFAULT_PRICING, estimateTokens, estimateTokensFromWords, getModelPricing, hasKnownPricing, priceOf, usdAt, } from './pricing.js';
 // ============================================
 // Cost Estimator Class
 // ============================================
@@ -34,8 +34,14 @@ import { calculateLLMCost, estimateTokens, estimateTokensFromWords, getModelPric
  * ```
  */
 export class CostEstimator {
-    constructor(_options) {
-        // Options reserved for future extensibility
+    /** The rate for a hosted model with no list price; `DEFAULT_PRICING` when unset. */
+    fallbackPricing;
+    /**
+     * @param options - `fallbackPricing`: the rate for a hosted model with no list price, in place of
+     *   `DEFAULT_PRICING`. Its prices still carry the basis `default-rate`.
+     */
+    constructor(options = {}) {
+        this.fallbackPricing = options.fallbackPricing ?? DEFAULT_PRICING;
     }
     // ============================================
     // LLM Cost Estimation
@@ -49,7 +55,7 @@ export class CostEstimator {
      * @returns Cost in USD
      */
     estimateLLMCost(model, inputTokens, outputTokens) {
-        return calculateLLMCost(model, inputTokens, outputTokens);
+        return this.estimateLLMPrice(model, inputTokens, outputTokens).usd;
     }
     /**
      * Estimate the price of an LLM operation and say how it was worked out, like `priceOf`:
@@ -63,7 +69,10 @@ export class CostEstimator {
      * @returns The price in USD and its basis
      */
     estimateLLMPrice(model, inputTokens, outputTokens, options = {}) {
-        return priceOf({ ...options, model, inputTokens, outputTokens });
+        const price = priceOf({ ...options, model, inputTokens, outputTokens });
+        if (price.basis !== 'default-rate')
+            return price;
+        return { usd: usdAt(this.fallbackPricing, inputTokens, outputTokens), basis: 'default-rate' };
     }
     /**
      * Estimate tokens from text content.
@@ -92,10 +101,10 @@ export class CostEstimator {
      * Get pricing info for a model.
      *
      * @param model - Model identifier
-     * @returns Pricing info (uses fallback if unknown)
+     * @returns Pricing info (the estimator's `fallbackPricing` if unknown)
      */
     getModelPricing(model) {
-        return getModelPricing(model);
+        return hasKnownPricing(model) ? getModelPricing(model) : this.fallbackPricing;
     }
     /**
      * Check if a model has known pricing.

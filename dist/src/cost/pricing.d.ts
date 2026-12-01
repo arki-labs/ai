@@ -87,6 +87,8 @@ export declare function isLocalProvider(provider: string): boolean;
  * ```
  */
 export declare function priceOf(call: PricedCall): Price;
+/** The USD cost of `inputTokens` and `outputTokens` at `pricing`. */
+export declare function usdAt(pricing: ModelPricing, inputTokens: number, outputTokens: number): number;
 /**
  * Calculate LLM cost from token counts. Pass the provider to price a local model at 0;
  * `priceOf` also says how the price was worked out.

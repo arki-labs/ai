@@ -32,6 +32,7 @@
 import type { ModelMessage } from 'ai';
 import type { SchemaOutput, StandardSchemaV1 } from '@arki/schema';
 import type { ProviderFailure } from '../failures.js';
+import type { GenerateOptions } from './types.js';
 type ChatMessage = ModelMessage;
 export type OllamaServiceConfig = {
     /** Disable extended reasoning for latency-sensitive structured extraction. */
@@ -68,7 +69,7 @@ export type OllamaServiceConfig = {
      */
     deterministicSeed?: number;
 };
-export type OllamaGenerationOptions = {
+export type OllamaGenerationOptions = Pick<GenerateOptions, 'telemetry'> & {
     temperature?: number;
     maxRetries?: number;
     systemPrompt?: string;

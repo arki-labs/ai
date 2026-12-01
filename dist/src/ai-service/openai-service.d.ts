@@ -9,9 +9,10 @@ import type { SchemaOutput, StandardSchemaV1 } from '@arki/schema';
 import type { ProviderFailure } from '../failures.js';
 import type { AIServiceConfig as OpenAIServiceConfig, GenerationOptions as ValidatedGenerationOptions } from '../validation.js';
 import { InputBlocked, RateLimited } from '../failures.js';
+import type { GenerateOptions } from './types.js';
 type ChatMessage = ModelMessage;
 export type { AIServiceConfig as OpenAIServiceConfig } from '../validation.js';
-export type GenerationOptions = ValidatedGenerationOptions & {
+export type GenerationOptions = ValidatedGenerationOptions & Pick<GenerateOptions, 'telemetry'> & {
     /**
      * Forwarded as `abortSignal` to the AI SDK so the upstream HTTP
      * call is cancelled when the signal aborts. Required for cockatiel

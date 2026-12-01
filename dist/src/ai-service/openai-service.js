@@ -80,7 +80,7 @@ export class OpenAIService {
                     maxRetries: options.maxRetries ?? this.defaultMaxRetries,
                     temperature: options.temperature ?? this.defaultTemperature,
                     abortSignal: options.signal,
-                    ...aiTelemetry('openai.generateStructuredData'),
+                    ...aiTelemetry('openai.generateStructuredData', options.telemetry),
                 });
                 return finishFailure(result.finishReason, this.call(options)) ?? result.output;
             }
@@ -106,7 +106,7 @@ export class OpenAIService {
                     temperature: options.temperature ?? this.defaultTemperature,
                     maxRetries: options.maxRetries ?? this.defaultMaxRetries,
                     abortSignal: options.signal,
-                    ...aiTelemetry('openai.generateText'),
+                    ...aiTelemetry('openai.generateText', options.telemetry),
                 });
                 return finishFailure(result.finishReason, this.call(options)) ?? result.text;
             }
@@ -131,7 +131,7 @@ export class OpenAIService {
                     temperature: options.temperature ?? this.defaultTemperature,
                     maxRetries: options.maxRetries ?? this.defaultMaxRetries,
                     abortSignal: options.signal,
-                    ...aiTelemetry('openai.generateConversation'),
+                    ...aiTelemetry('openai.generateConversation', options.telemetry),
                 });
                 return finishFailure(result.finishReason, this.call(options)) ?? result.text;
             }
@@ -162,7 +162,7 @@ export class OpenAIService {
             prompt: sanitizedPrompt,
             temperature: options.temperature ?? this.defaultTemperature,
             abortSignal: options.signal,
-            ...aiTelemetry('openai.streamText'),
+            ...aiTelemetry('openai.streamText', options.telemetry),
         }).fullStream);
     }
     /**
@@ -185,7 +185,7 @@ export class OpenAIService {
             messages: sanitizedMessages,
             temperature: options.temperature ?? this.defaultTemperature,
             abortSignal: options.signal,
-            ...aiTelemetry('openai.streamConversation'),
+            ...aiTelemetry('openai.streamConversation', options.telemetry),
         }).fullStream);
     }
     /**

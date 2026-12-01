@@ -74,7 +74,7 @@ export class OpenRouterService {
                     maxOutputTokens: options.maxTokens,
                     maxRetries: options.maxRetries ?? this.defaultMaxRetries,
                     abortSignal: options.signal,
-                    ...aiTelemetry('openrouter.generateText'),
+                    ...aiTelemetry('openrouter.generateText', options.telemetry),
                 });
                 return finishFailure(result.finishReason, this.call(options)) ?? result.text;
             }
@@ -100,7 +100,7 @@ export class OpenRouterService {
                     maxOutputTokens: options.maxTokens,
                     maxRetries: options.maxRetries ?? this.defaultMaxRetries,
                     abortSignal: options.signal,
-                    ...aiTelemetry('openrouter.generateConversation'),
+                    ...aiTelemetry('openrouter.generateConversation', options.telemetry),
                 });
                 return finishFailure(result.finishReason, this.call(options)) ?? result.text;
             }
@@ -122,7 +122,7 @@ export class OpenRouterService {
             temperature: options.temperature ?? this.defaultTemperature,
             maxOutputTokens: options.maxTokens,
             abortSignal: options.signal,
-            ...aiTelemetry('openrouter.streamText'),
+            ...aiTelemetry('openrouter.streamText', options.telemetry),
         }).fullStream);
     }
     /**
@@ -136,7 +136,7 @@ export class OpenRouterService {
             temperature: options.temperature ?? this.defaultTemperature,
             maxOutputTokens: options.maxTokens,
             abortSignal: options.signal,
-            ...aiTelemetry('openrouter.streamConversation'),
+            ...aiTelemetry('openrouter.streamConversation', options.telemetry),
         }).fullStream);
     }
     /** The names and signal of one call, for the failure boundary. */

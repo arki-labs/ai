@@ -69,7 +69,8 @@ export type CircuitOpen = ReturnType<typeof CircuitOpen>;
  */
 export declare const KeywordSearchUnavailable: import("@arki/failure").FailureDefinition<"ai.keyword_search_unavailable", undefined>;
 export type KeywordSearchUnavailable = ReturnType<typeof KeywordSearchUnavailable>;
-/** The provider refused the credentials (401 or 403), or no API key was set for it.
+/** The provider refused the credentials (401 or 403), or no API key was set for it. This is a configuration
+ * fault of this app, not a bad request from its caller, so the status is 500.
  * @fix Set a valid API key for the provider, or pick a provider you have access to.
  * @verify bun run test -- src/ai-service/provider-failure.test.ts
  */

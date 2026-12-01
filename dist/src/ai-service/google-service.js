@@ -61,7 +61,7 @@ export class GoogleService {
                     maxOutputTokens: options.maxTokens,
                     maxRetries: options.maxRetries ?? this.defaultMaxRetries,
                     abortSignal: options.signal,
-                    ...aiTelemetry('google.generateText'),
+                    ...aiTelemetry('google.generateText', options.telemetry),
                 });
                 return finishFailure(result.finishReason, this.call(options)) ?? result.text;
             }
@@ -87,7 +87,7 @@ export class GoogleService {
                     maxOutputTokens: options.maxTokens,
                     maxRetries: options.maxRetries ?? this.defaultMaxRetries,
                     abortSignal: options.signal,
-                    ...aiTelemetry('google.generateConversation'),
+                    ...aiTelemetry('google.generateConversation', options.telemetry),
                 });
                 return finishFailure(result.finishReason, this.call(options)) ?? result.text;
             }
@@ -109,7 +109,7 @@ export class GoogleService {
             temperature: options.temperature ?? this.defaultTemperature,
             maxOutputTokens: options.maxTokens,
             abortSignal: options.signal,
-            ...aiTelemetry('google.streamText'),
+            ...aiTelemetry('google.streamText', options.telemetry),
         }).fullStream);
     }
     /**
@@ -123,7 +123,7 @@ export class GoogleService {
             temperature: options.temperature ?? this.defaultTemperature,
             maxOutputTokens: options.maxTokens,
             abortSignal: options.signal,
-            ...aiTelemetry('google.streamConversation'),
+            ...aiTelemetry('google.streamConversation', options.telemetry),
         }).fullStream);
     }
     /** The names and signal of one call, for the failure boundary. */

@@ -1,4 +1,5 @@
 import { APICallError, EmptyResponseBodyError, InvalidResponseDataError, JSONParseError, LoadAPIKeyError, NoContentGeneratedError, NoObjectGeneratedError, NoOutputGeneratedError, RetryError, StreamProviderError, TypeValidationError, } from 'ai';
+import { GatewayError } from '@ai-sdk/gateway';
 import { OllamaError } from 'ai-sdk-ollama';
 import { z } from '@arki/contracts';
 import { UnexpectedDefect } from '@arki/failure';
@@ -58,6 +59,9 @@ export function providerFailure(error, call) {
         return Cancelled({ cause: error });
     if (APICallError.isInstance(cause))
         return statusFailure(cause.statusCode, cause.responseHeaders, call, error);
+    // The AI SDK gateway (a model given as a string id) throws its own family, not APICallError.
+    if (GatewayError.isInstance(cause))
+        return statusFailure(cause.statusCode, undefined, call, error);
     if (StreamProviderError.isInstance(cause))
         return statusFailure(cause.statusCode, undefined, call, error);
     if (LoadAPIKeyError.isInstance(cause))

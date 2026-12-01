@@ -6,7 +6,7 @@ import type { EmbedFailure, Embedder } from '@arki/embeddings';
 import type { VectorSearchProvider } from '../types.js';
 import type { SearchOptions } from '../validation.js';
 import type { SearchCache } from './cache.js';
-import { KeywordSearchUnavailable } from '../failures.js';
+import { KeywordSearchUnavailable, VectorStoreUnavailable } from '../failures.js';
 import { SearchAnalyticsCollector } from './analytics.js';
 export type SemanticSearchConfig<TMetadata = Record<string, unknown>> = {
     vectorProvider: VectorSearchProvider;
@@ -75,7 +75,18 @@ export declare class SemanticSearchService<TMetadata = Record<string, unknown>> 
      */
     getSuggestions(prefix: string, limit?: number): Promise<string[]>;
     /**
-     * Index documents for vector search
+     * Index documents for vector search, `batchSize` documents per embed call (default 100).
+     *
+     * Returns the embedder's failure, or `SpaceMismatch`, before any point of that batch is written.
+     * Returns `VectorStoreUnavailable` (operation `index`) when the store refuses a write: every write
+     * of that batch has settled by then, and the earlier batches are stored. Its `reason` says how
+     * many documents were written. A write replaces the point with the same id, so indexing the same
+     * documents again is safe.
+     *
+     * @throws FailureError (`invariant`) when `batchSize` is not a positive integer: the caller chose
+     * the number, so a bad one is a bug, and it would otherwise loop forever. Also when the store holds
+     * a sparse vector per point (`vectorProvider.sparseSpace`): this service builds dense vectors only,
+     * so every write would be refused; index such a store with the code that builds its sparse vectors.
      */
     indexDocuments(documents: {
         id: string;
@@ -84,7 +95,7 @@ export declare class SemanticSearchService<TMetadata = Record<string, unknown>> 
     }[], batchSize?: number): Promise<{
         success: boolean;
         count: number;
-    } | EmbedFailure>;
+    } | EmbedFailure | VectorStoreUnavailable>;
     /**
      * Clear the search cache
      */

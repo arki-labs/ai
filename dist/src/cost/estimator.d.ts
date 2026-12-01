@@ -32,8 +32,14 @@ import type { CostEstimate, ModelPricing } from './types.js';
  * ```
  */
 export declare class CostEstimator {
-    constructor(_options?: {
-        fallbackPricing?: ModelPricing;
+    /** The rate for a hosted model with no list price; `DEFAULT_PRICING` when unset. */
+    private readonly fallbackPricing;
+    /**
+     * @param options - `fallbackPricing`: the rate for a hosted model with no list price, in place of
+     *   `DEFAULT_PRICING`. Its prices still carry the basis `default-rate`.
+     */
+    constructor(options?: {
+        readonly fallbackPricing?: ModelPricing;
     });
     /**
      * Estimate cost for an LLM operation.
@@ -81,7 +87,7 @@ export declare class CostEstimator {
      * Get pricing info for a model.
      *
      * @param model - Model identifier
-     * @returns Pricing info (uses fallback if unknown)
+     * @returns Pricing info (the estimator's `fallbackPricing` if unknown)
      */
     getModelPricing(model: string): ModelPricing;
     /**
@@ -132,7 +138,7 @@ export declare class CostEstimator {
  * @returns Configured CostEstimator
  */
 export declare function createCostEstimator(options?: {
-    fallbackPricing?: ModelPricing;
+    readonly fallbackPricing?: ModelPricing;
 }): CostEstimator;
 /**
  * Default cost estimator instance for convenience.

@@ -247,9 +247,12 @@ const localProviderNames = new Set(LOCAL_PROVIDERS);
 export function priceOf(call) {
     if (call.provider !== undefined && isLocalProvider(call.provider))
         return { usd: 0, basis: 'local' };
-    const pricing = getModelPricing(call.model);
-    const usd = (call.inputTokens / 1000) * pricing.inputPer1k + (call.outputTokens / 1000) * pricing.outputPer1k;
+    const usd = usdAt(getModelPricing(call.model), call.inputTokens, call.outputTokens);
     return { usd, basis: hasKnownPricing(call.model) ? 'list-price' : 'default-rate' };
+}
+/** The USD cost of `inputTokens` and `outputTokens` at `pricing`. */
+export function usdAt(pricing, inputTokens, outputTokens) {
+    return (inputTokens / 1000) * pricing.inputPer1k + (outputTokens / 1000) * pricing.outputPer1k;
 }
 /**
  * Calculate LLM cost from token counts. Pass the provider to price a local model at 0;

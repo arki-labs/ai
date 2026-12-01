@@ -4,7 +4,7 @@
  * Defines a unified interface for interacting with different LLM providers
  * (OpenAI, Anthropic, Groq, Google, Mistral, OpenRouter) through the Vercel AI SDK.
  */
-import type { LanguageModelUsage } from 'ai';
+import type { LanguageModelUsage, TelemetryOptions } from 'ai';
 import type { SchemaOutput, StandardSchemaV1 } from '@arki/schema';
 import type { ProviderFailure } from '../failures.js';
 /**
@@ -40,6 +40,13 @@ export type GenerateOptions = {
      * SDK proceeds normally.
      */
     signal?: AbortSignal;
+    /**
+     * Names this call in OpenTelemetry traces. `functionId` becomes the span's
+     * `gen_ai.agent.name`, so a trace can tell the summarizer from the cluster namer.
+     * Omitted, it is `<provider>.<operation>` (for example `ollama.generateStructuredData`).
+     * The type is the AI SDK's own, so it follows the SDK.
+     */
+    telemetry?: Pick<TelemetryOptions, 'functionId'>;
 };
 /**
  * Options specific to streaming generation

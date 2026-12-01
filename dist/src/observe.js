@@ -1,14 +1,20 @@
 import { context, SpanStatusCode, trace } from '@opentelemetry/api';
-import { isFailure, UnexpectedDefect } from '@arki/failure';
+import { isFailure, isFault, UnexpectedDefect } from '@arki/failure';
 /** The name of the tracer every `@arki/ai` span comes from. */
 export const AI_TRACER_NAME = '@arki/ai';
-/** Mark `span` as failed with `code`. */
+/** Mark `span` as failed with `code`: for a throw, which is always an error. */
 export function failSpan(span, code) {
     span.setAttribute('failure.code', code);
     span.setStatus({ code: SpanStatusCode.ERROR });
 }
+/** Record a returned `failure` on `span`: always its `failure.code`, error status only for a fault. */
+export function recordFailure(span, failure) {
+    span.setAttribute('failure.code', failure.code);
+    if (isFault(failure))
+        span.setStatus({ code: SpanStatusCode.ERROR });
+}
 /**
- * Run `run` inside a span called `name`. A returned failure marks the span failed with its code. A thrown
+ * Run `run` inside a span called `name`. A returned failure is recorded with `recordFailure`. A thrown
  * error is recorded on the span and rethrown; its code is the failure's own, or `thrownCode` for a throw
  * that is not a failure (by default `UnexpectedDefect`, a bug).
  */
@@ -19,7 +25,7 @@ export async function observeAi(name, run, { attributes, thrownCode = Unexpected
         // Seen as `unknown`: whatever `T` is, a returned failure marks the span.
         const outcome = result;
         if (isFailure(outcome))
-            failSpan(span, outcome.code);
+            recordFailure(span, outcome);
         return result;
     }
     catch (error) {
@@ -32,8 +38,8 @@ export async function observeAi(name, run, { attributes, thrownCode = Unexpected
     }
 }
 /**
- * Pass the events of `events` through inside a span called `name`. The span is marked failed with the
- * code of the first event `failureOf` names a failure for, or of a throw. It ends when the stream
+ * Pass the events of `events` through inside a span called `name`. The first failure `failureOf` names
+ * for an event is recorded with `recordFailure`; a throw marks the span failed. It ends when the stream
  * ends or the consumer stops reading.
  */
 export async function* observeAiStream(name, events, failureOf) {
@@ -44,7 +50,7 @@ export async function* observeAiStream(name, events, failureOf) {
             const failure = failureOf(event);
             if (failure !== undefined && !failed) {
                 failed = true;
-                failSpan(span, failure.code);
+                recordFailure(span, failure);
             }
             yield event;
         }

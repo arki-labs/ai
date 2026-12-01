@@ -7,6 +7,7 @@ import type { SchemaOutput, StandardSchemaV1 } from '@arki/schema';
 import type { ProviderFailure } from '../failures.js';
 import type { AIServiceConfig } from '../validation.js';
 import { RateLimited } from '../failures.js';
+import type { GenerateOptions } from './types.js';
 type ChatMessage = ModelMessage;
 /**
  * A system prompt part that can optionally be cached via Anthropic's prompt caching.
@@ -24,6 +25,7 @@ type AnthropicStreamOptions = {
     temperature?: number;
     systemPrompt?: string | SystemPart[];
     signal?: AbortSignal;
+    telemetry?: GenerateOptions['telemetry'];
     onStart?: () => void;
     onToken?: (chunk: string) => void;
     onComplete?: (text: string) => void;
@@ -38,6 +40,12 @@ export declare class AnthropicService {
     private defaultMaxRetries;
     constructor(config?: AnthropicServiceConfig);
     /**
+     * The `temperature` to send: the per-call value, else the service default. `undefined` for a
+     * model that rejects sampling parameters, so the request keeps the model's own sampling. An
+     * explicit per-call value is dropped with a debug log instead of failing the request.
+     */
+    private temperatureFor;
+    /**
      * Generate structured data from a single text prompt.
      *
      * Convenience wrapper over {@link generateStructuredDataFromMessages} that
@@ -50,6 +58,7 @@ export declare class AnthropicService {
         maxRetries?: number;
         systemPrompt?: string | SystemPart[];
         signal?: AbortSignal;
+        telemetry?: GenerateOptions['telemetry'];
     }): Promise<SchemaOutput<S> | ProviderFailure>;
     /**
      * Generate structured data from message payloads (supports multimodal content)
@@ -59,6 +68,7 @@ export declare class AnthropicService {
         maxRetries?: number;
         systemPrompt?: string | SystemPart[];
         signal?: AbortSignal;
+        telemetry?: GenerateOptions['telemetry'];
     }): Promise<SchemaOutput<S> | ProviderFailure>;
     /**
      * Generate plain text (helper for future use cases)
@@ -68,6 +78,7 @@ export declare class AnthropicService {
         maxRetries?: number;
         systemPrompt?: string;
         signal?: AbortSignal;
+        telemetry?: GenerateOptions['telemetry'];
     }): Promise<string | ProviderFailure>;
     /**
      * Plain-text multi-turn generation. Sends the full conversation history and
@@ -80,6 +91,7 @@ export declare class AnthropicService {
         maxRetries?: number;
         systemPrompt?: string | SystemPart[];
         signal?: AbortSignal;
+        telemetry?: GenerateOptions['telemetry'];
     }): Promise<string | ProviderFailure>;
     /**
      * Streaming variant of {@link generateConversation}. Takes a rate-limit slot

@@ -6,16 +6,10 @@ import { useState, useCallback, useRef, useEffect } from 'react';
 import { z } from 'zod';
 import { isFailure } from '@arki/failure';
 import { parse } from '@arki/schema';
-import { jsonTextSchema, readFailureResponse } from '../../runtime/sse.js';
+import { readFailureResponse } from '../../runtime/sse.js';
+import { jsonTextSchema } from '../../runtime/sse-schemas.js';
+import { searchResultSchema } from './schemas.js';
 import { connectionFailure } from '../../runtime/types.js';
-/** A {@link SearchResult} as the search endpoint sends it. A two-way type test locks it to the type. */
-export const searchResultSchema = z.object({
-    id: z.string(),
-    score: z.number(),
-    data: z.record(z.string(), z.unknown()).optional(),
-    highlights: z.array(z.string()).optional(),
-    metadata: z.record(z.string(), z.unknown()).optional(),
-});
 /** The search endpoint answers `{ results: SearchResult[] }` or a bare `SearchResult[]`. */
 const searchResponseSchema = jsonTextSchema.pipe(z.union([z.object({ results: z.array(searchResultSchema) }).transform(body => body.results), z.array(searchResultSchema)]));
 const suggestionsResponseSchema = jsonTextSchema.pipe(z.object({ suggestions: z.array(z.string()) }));

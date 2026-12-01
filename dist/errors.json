@@ -6,7 +6,7 @@
     "what": "Every provider of a provider router failed or is tripped. `failures` lists each provider's failure code. `retryAfterMs` is the shortest Retry-After wait among the rate-limited providers, when one said how long.",
     "fix": "Look at each provider's failure code: wait out rate limits, fix keys, or add a provider.",
     "verify": "bun run test -- src/ai-service/provider-router.test.ts",
-    "source": "src/failures.ts:167"
+    "source": "src/failures.ts:168"
   },
   {
     "code": "ai.budget_exceeded",
@@ -24,7 +24,7 @@
     "what": "The caller aborted the call through its AbortSignal.",
     "fix": "Nothing to fix: start a new call if the answer is still needed.",
     "verify": "bun run test -- src/ai-service/provider-failure.test.ts",
-    "source": "src/failures.ts:155"
+    "source": "src/failures.ts:156"
   },
   {
     "code": "ai.circuit_open",
@@ -42,7 +42,7 @@
     "what": "The connection to an AI endpoint broke before the answer was complete: the request failed, the body stopped mid-read, or a run's event stream ended without a `run:finish` or `run:error`.",
     "fix": "Retry; if it keeps happening, check the network and the endpoint's logs.",
     "verify": "bun run test -- src/runtime/sse.test.ts src/react/hooks/hooks.test.ts",
-    "source": "src/failures.ts:194"
+    "source": "src/failures.ts:195"
   },
   {
     "code": "ai.content_filtered",
@@ -51,7 +51,7 @@
     "what": "The provider's content filter stopped the answer, or the model refused to answer.",
     "fix": "Change the prompt, or show the user that the request was refused.",
     "verify": "bun run test -- src/ai-service/provider-failure.test.ts",
-    "source": "src/failures.ts:107"
+    "source": "src/failures.ts:108"
   },
   {
     "code": "ai.flow_node_failed",
@@ -60,7 +60,7 @@
     "what": "A flow node still threw after all its attempts. The last error is the `cause`.",
     "fix": "Read the cause; fix the node or raise its retries.",
     "verify": "bun run test -- src/orchestration/flow.failures.test.ts",
-    "source": "src/failures.ts:255"
+    "source": "src/failures.ts:256"
   },
   {
     "code": "ai.flow_step_limit",
@@ -69,7 +69,7 @@
     "what": "A flow took more steps than its `maxSteps`, usually a `next` that loops.",
     "fix": "Make the loop end, or raise maxSteps.",
     "verify": "bun run test -- src/orchestration/flow.failures.test.ts",
-    "source": "src/failures.ts:243"
+    "source": "src/failures.ts:244"
   },
   {
     "code": "ai.flow_timed_out",
@@ -78,7 +78,7 @@
     "what": "A flow node ran longer than its `timeoutMs`. The node is not retried: it may still be stopping.",
     "fix": "Raise the node's timeoutMs, or make the node faster.",
     "verify": "bun run test -- src/orchestration/flow.failures.test.ts",
-    "source": "src/failures.ts:231"
+    "source": "src/failures.ts:232"
   },
   {
     "code": "ai.incomplete",
@@ -87,7 +87,7 @@
     "what": "The answer stopped early: the output token limit (`length`) or another non-`stop` finish.",
     "fix": "Raise maxTokens, shorten the prompt, or ask for a shorter answer.",
     "verify": "bun run test -- src/ai-service/provider-failure.test.ts src/ai-service/factory.test.ts",
-    "source": "src/failures.ts:119"
+    "source": "src/failures.ts:120"
   },
   {
     "code": "ai.input_blocked",
@@ -96,7 +96,7 @@
     "what": "The input sanitizer blocked the prompt (for example a prompt injection attempt), so no request was sent.",
     "fix": "Show the user that the input was refused, or change the sanitizer's rules if this input is allowed.",
     "verify": "bun run test -- src/ai-service/openai-service.test.ts",
-    "source": "src/failures.ts:205"
+    "source": "src/failures.ts:206"
   },
   {
     "code": "ai.invalid_output",
@@ -105,7 +105,7 @@
     "what": "The model answered, but the answer is not usable: no text, malformed JSON, or JSON the schema rejects.",
     "fix": "Make the schema simpler, describe the fields in the prompt, or use a stronger model.",
     "verify": "bun run test -- src/ai-service/provider-failure.test.ts src/ai-service/factory.test.ts",
-    "source": "src/failures.ts:131"
+    "source": "src/failures.ts:132"
   },
   {
     "code": "ai.keyword_search_unavailable",
@@ -123,7 +123,7 @@
     "what": "A provider router was built with no provider that can run (none enabled, or none has an API key).",
     "fix": "Enable a provider and set its API key, or run Ollama locally.",
     "verify": "bun run test -- src/ai-service/provider-router.test.ts",
-    "source": "src/failures.ts:182"
+    "source": "src/failures.ts:183"
   },
   {
     "code": "ai.provider_failed",
@@ -132,7 +132,7 @@
     "what": "The provider could not answer: a server error, a timeout, a network failure, or a request it rejected.",
     "fix": "Retry later or fall back to another provider; a 4xx status means the request needs changing.",
     "verify": "bun run test -- src/ai-service/provider-failure.test.ts",
-    "source": "src/failures.ts:143"
+    "source": "src/failures.ts:144"
   },
   {
     "code": "ai.provider_unavailable",
@@ -156,10 +156,10 @@
     "code": "ai.unauthorized",
     "package": "@arki/ai",
     "kind": "failure",
-    "what": "The provider refused the credentials (401 or 403), or no API key was set for it.",
+    "what": "The provider refused the credentials (401 or 403), or no API key was set for it. This is a configuration fault of this app, not a bad request from its caller, so the status is 500.",
     "fix": "Set a valid API key for the provider, or pick a provider you have access to.",
     "verify": "bun run test -- src/ai-service/provider-failure.test.ts",
-    "source": "src/failures.ts:95"
+    "source": "src/failures.ts:96"
   },
   {
     "code": "ai.ungrounded_output",
@@ -168,7 +168,7 @@
     "what": "The model answered in the right shape, but the answer is not backed by its source: a summary or passage that is not in the transcript, an unknown reference, a rejected self-review, or an order that drops or repeats an item. `reason` says which check refused it.",
     "fix": "Retry, use a stronger model, or show the user that no grounded answer was found.",
     "verify": "bun run test -- src/capabilities/episode-analysis.test.ts src/capabilities/queue.test.ts src/capabilities/ask.test.ts",
-    "source": "src/failures.ts:219"
+    "source": "src/failures.ts:220"
   },
   {
     "code": "ai.vector_store_unavailable",
@@ -177,6 +177,6 @@
     "what": "The vector index, or the database behind it, could not be reached or refused the call. `reason` is the underlying message.",
     "fix": "Check that the vector store (Qdrant) is up and reachable; the reconciler tries again on its next run.",
     "verify": "bun run test -- src/vector-search/reconcile.test.ts",
-    "source": "src/failures.ts:267"
+    "source": "src/failures.ts:268"
   }
 ]

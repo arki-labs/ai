@@ -157,7 +157,7 @@ class LanguageModelAdapter {
             maxRetries: options.maxRetries ?? this.settings.maxRetries,
             abortSignal: options.signal,
             maxOutputTokens: options.maxTokens,
-            ...aiTelemetry(`${this.provider}.${operation}`),
+            ...aiTelemetry(`${this.provider}.${operation}`, options.telemetry),
         };
     }
     /** The value with the call's total usage (all steps) and this provider's names. */

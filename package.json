@@ -18,7 +18,7 @@
     "dist/api-names/**"
   ],
   "name": "@arki/ai",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "description": "Local-first AI for TypeScript apps: provider-agnostic generation, embeddings, a vector index with erasure, and a tool-loop runtime.",
   "license": "MIT",
   "repository": {
@@ -191,18 +191,19 @@
   "types": "./dist/src/index.d.ts",
   "dependencies": {
     "@ai-sdk/anthropic": "^4.0.76",
+    "@ai-sdk/gateway": "^4.0.108",
     "@ai-sdk/google": "^4.0.92",
     "@ai-sdk/groq": "^4.0.58",
     "@ai-sdk/mistral": "^4.0.61",
     "@ai-sdk/openai": "^4.0.89",
     "@ai-sdk/otel": "^1.0.133",
-    "@arki/async": "0.3.0",
-    "@arki/contracts": "0.4.1",
-    "@arki/embeddings": "0.1.0",
-    "@arki/env": "0.2.0",
-    "@arki/failure": "0.3.0",
-    "@arki/log": "0.4.0",
-    "@arki/schema": "0.3.0",
+    "@arki/async": "0.3.2",
+    "@arki/contracts": "0.4.4",
+    "@arki/embeddings": "0.2.0",
+    "@arki/env": "0.2.2",
+    "@arki/failure": "0.4.2",
+    "@arki/log": "0.4.1",
+    "@arki/schema": "0.3.3",
     "@opentelemetry/api": "^1.9.1",
     "@qdrant/js-client-rest": "^1.19.0",
     "ai": "^7.0.133",
@@ -211,12 +212,12 @@
   },
   "peerDependencies": {
     "@ai-sdk/react": "^4.0.136",
-    "@arki/db": "^0.5.1",
-    "@arki/dot": "^0.10.0",
+    "@arki/db": "^0.7.0",
+    "@arki/dot": "^0.11.1",
     "@mastra/core": "1.37.1",
     "drizzle-orm": "^1.0.0-rc.4",
-    "react": "^19.3.0",
-    "react-dom": "^19.3.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "react-markdown": "^10.1.0",
     "remark-gfm": "^4.0.1",
     "streamdown": "^1.6.11"
@@ -258,5 +259,12 @@
   },
   "engines": {
     "node": ">=22.12.0"
+  },
+  "arki": {
+    "runtimes": [
+      "node",
+      "bun",
+      "deno"
+    ]
   }
 }

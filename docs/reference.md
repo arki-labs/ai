@@ -12,7 +12,10 @@ import { z } from 'zod';
 import { createLLMProvider } from '@arki/ai';
 
 const llm = createLLMProvider();
-const summary = await llm.generateStructuredData('Summarise: ...', z.object({ title: z.string(), points: z.array(z.string()) }));
+const summary = await llm.generateStructuredData(
+  'Summarise: ...',
+  z.object({ title: z.string(), points: z.array(z.string()) }),
+);
 ```
 
 - `schema` is any Standard Schema (zod, valibot, arktype). The model is shown the schema's input JSON Schema. You get the schema's output type back, with transforms run.
@@ -21,7 +24,7 @@ const summary = await llm.generateStructuredData('Summarise: ...', z.object({ ti
 - `OllamaService` uses Ollama's native `format` parameter for constrained decoding, so output matches the schema at the token level.
 - `generateStructuredResult` and `generateTextResult` make the same calls and return `{ value, usage, provider, model }`. `usage` has the AI SDK's `inputTokens` and `outputTokens` (summed over all steps; `undefined` when the provider does not report them). Price them with `priceOf` from `@arki/ai/cost`.
 - `probeLLMProvider()` checks the same provider and model before a call: Ollama answers and has the model, an OpenAI-compatible `baseURL` answers, or a cloud key is set. It returns `ProviderUnavailable` instead of throwing.
-- Spans: every call reports `gen_ai` spans (with the prompt and completion) to the registered OpenTelemetry tracer provider. With none registered nothing is recorded. `AI_TELEMETRY=off` turns them off.
+- Spans: every call reports `gen_ai` spans to the registered OpenTelemetry tracer provider. With none registered nothing is recorded. The prompt and completion are left out unless `AI_TELEMETRY_RECORD_CONTENT=on`. `AI_TELEMETRY=off` turns the spans off.
 - Hooks: integrations registered with `registerTelemetry` (`@arki/ai/sdk`) see every call too. The span integration is passed per call, and the SDK uses a call's own list in place of the global one, so each call lists the registered integrations next to it, read at the call.
 - `StructuredGenerator` (import it from `@arki/ai/ai-service/structured-generation`) wraps a provider with `generateSummary`, `answerQuestion`, `classifyText`, `extractEntities` and `analyzeSentiment`.
 
@@ -30,8 +33,8 @@ const summary = await llm.generateStructuredData('Summarise: ...', z.object({ ti
 Text to vectors is `@arki/embeddings`. This package stores and ranks vectors. The core never reads `process.env`: pass the map in.
 
 ```ts skip="needs an embedder and a vector store"
-import { createVectorIndex } from '@arki/ai';
 import type { Embedder } from '@arki/embeddings';
+import { createVectorIndex } from '@arki/ai';
 
 declare const embedder: Embedder; // from `createEmbedder(...)` in `@arki/embeddings`
 
@@ -54,10 +57,10 @@ const index = createVectorIndex<Payload>(embedder.space, {
 `createAiSdkRuntime` runs a tool loop behind the framework-neutral `AgentRuntime` contract. Define tools with `defineAgentTool`: `execute`'s input type comes from `inputSchema`, and its return type comes from `output`.
 
 ```ts skip="needs a model and the oven service"
+import { createOllama } from 'ai-sdk-ollama';
 import { z } from 'zod';
 
 import { createAiSdkRuntime, defineAgentTool } from '@arki/ai';
-import { createOllama } from 'ai-sdk-ollama';
 
 const ovenTemperature = defineAgentTool({
   name: 'oven_temperature',
@@ -72,7 +75,11 @@ const ovenTemperature = defineAgentTool({
 
 const controller = new AbortController();
 const runtime = createAiSdkRuntime({ model: createOllama()('qwen3.6:latest') });
-for await (const event of runtime.runToolLoop({ prompt: 'Is the oven hot enough for a margherita?', tools: [ovenTemperature], signal: controller.signal })) {
+for await (const event of runtime.runToolLoop({
+  prompt: 'Is the oven hot enough for a margherita?',
+  tools: [ovenTemperature],
+  signal: controller.signal,
+})) {
   // run:start, text:delta, tool:start, tool:result, tool:failure, tool:error, run:finish
 }
 ```
@@ -81,7 +88,7 @@ for await (const event of runtime.runToolLoop({ prompt: 'Is the oven hot enough 
 - **`inputSchema` is any Standard Schema that can emit JSON Schema.** Wrap one that cannot with `withJsonSchema` from `@arki/schema`.
 - **`output` is checked.** The runtime checks each result against `output` before the model sees it. The model gets the parsed value. A mismatch fails that tool call with a `ToolOutputError` (code `TOOL_OUTPUT_ERROR`), which arrives as a `tool:error` event.
 - **Return a failure for an expected outcome.** `execute` may return a failure from `@arki/failure`, such as `CityNotFound({ city })`. The model gets `{ error: { code, message, remediation, data } }`, so the remediation sentence can steer its next call. The `output` check is skipped and the run emits `{ type: 'tool:failure', tool, failure }`. A thrown error is still a `tool:error`. Both runtimes (AI SDK and Mastra) behave the same.
-- **Spans.** When `OTEL_EXPORTER_OTLP_ENDPOINT` is set, the AI SDK's telemetry (`@ai-sdk/otel`) records one `step N` span per model step and one `execute_tool <name>` span per tool call. With no endpoint, or no OpenTelemetry SDK registered, nothing is recorded.
+- **Spans.** When an OpenTelemetry tracer provider is registered, the AI SDK's telemetry (`@ai-sdk/otel`) records one `step N` span per model step and one `execute_tool <name>` span per tool call. With none registered, or with `AI_TELEMETRY=off`, nothing is recorded. Prompts, tool arguments and tool results stay off the spans unless `AI_TELEMETRY_RECORD_CONTENT=on`.
 
 ## Flows
 
@@ -97,7 +104,7 @@ Thrown configuration, node, timeout, cancellation, checkpoint and retry-wait err
 
 Components and hooks live in `@arki/ai/react` (optional peers `react` and `@ai-sdk/react`): `useAIChat`, `useAIGeneration`, `useRuntimeStream`, `useSemanticSearch`, `AIChat`, `StreamingText` and `SearchInterface`.
 
-`generationResultSchema` and `searchResultSchema` are the Zod schemas for what `useAIGeneration` and `useSemanticSearch` read from the server. Use them to check those response bodies.
+`generationResultSchema` and `searchResultSchema`, from `@arki/ai/zod`, are the Zod schemas for what `useAIGeneration` and `useSemanticSearch` read from the server. Use them to check those response bodies.
 
 ```tsx skip="needs a React app and a /api/chat route"
 import { AIChat, useAIChat } from '@arki/ai/react';
@@ -149,7 +156,7 @@ All of this lives in `@arki/ai/cost`. Prices are USD per 1,000 tokens.
 - `PRICE_BASES`: how a price was found: `local`, `list-price` or `default-rate`.
 - `LOCAL_PROVIDERS` and `isLocalProvider(provider)`: providers that run on your machine (`ollama`, also `ollama.chat`). A call there costs 0.
 - `estimateTokens(text)` (about 4 characters per token) and `estimateTokensFromWords(count)` (about 1.3 tokens per word): rough counts for English, for planning. Use a real tokenizer when you need exact numbers.
-- `createCostEstimator()` builds a `CostEstimator`; `costEstimator` is a ready instance. It prices LLM calls and embeddings and sums estimates.
+- `createCostEstimator({ fallbackPricing })` builds a `CostEstimator`; `costEstimator` is a ready instance. It prices LLM calls and embeddings and sums estimates. `fallbackPricing` is the rate for a hosted model with no list price (default `DEFAULT_PRICING`).
 - `createBudgetManager(kv, options)` builds a `BudgetManager` over an `@arki/kv` store. It tracks spend per user per period, `checkBudget` returns `BudgetExceeded` before a call, and `recordSpend` books the cost after. `DEFAULT_BUDGET_LIMITS` is 1 USD per hour, 10 per day, 50 per week, 100 per month. Override them for your app.
 - `createCostCircuitBreaker(config)` stops all calls once failures or cost pass a threshold, then lets a few through to test recovery. `createUserCircuitBreakerManager(config)` builds a `UserCircuitBreakerManager`, which keeps one breaker per user (`getForUser`, `getOpenCircuits`, `resetUser`). `DEFAULT_CIRCUIT_CONFIG` opens after 3 failures or 10 USD, and needs 2 successes to close after 60 seconds.
 
@@ -165,7 +172,7 @@ Import from `@arki/ai/safety`. Run these on input before it reaches a model, and
 
 ## Semantic search service
 
-`SemanticSearchService` ties an embedding model, a vector index and a cache into one search call. `search(options)` returns results or an `EmbedFailure`. `indexDocuments` adds documents. `getSuggestions(prefix)` gives popular queries. `getMetrics()` shows hits and timings. Call `destroy()` when done.
+`SemanticSearchService` ties an embedding model, a vector index and a cache into one search call. `search(options)` returns results or an `EmbedFailure`. `indexDocuments` adds documents; it returns an `EmbedFailure`, or `VectorStoreUnavailable` when the store refuses a write (indexing the same documents again is safe), and throws for a store that needs sparse vectors. `getSuggestions(prefix)` gives popular queries. `getMetrics()` shows hits and timings. Call `destroy()` when done.
 
 - `createVectorSearchProvider(config)`: builds the vector index. `type: 'qdrant'` talks to Qdrant, `type: 'mock'` gives a `MockVectorProvider`.
 - `MockVectorProvider`: an in-memory index that holds documents with embeddings. Use it in tests and local demos, never in production.

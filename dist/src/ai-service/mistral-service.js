@@ -63,7 +63,7 @@ export class MistralService {
                     maxOutputTokens: options.maxTokens,
                     maxRetries: options.maxRetries ?? this.defaultMaxRetries,
                     abortSignal: options.signal,
-                    ...aiTelemetry('mistral.generateText'),
+                    ...aiTelemetry('mistral.generateText', options.telemetry),
                 });
                 return finishFailure(result.finishReason, this.call(options)) ?? result.text;
             }
@@ -89,7 +89,7 @@ export class MistralService {
                     maxOutputTokens: options.maxTokens,
                     maxRetries: options.maxRetries ?? this.defaultMaxRetries,
                     abortSignal: options.signal,
-                    ...aiTelemetry('mistral.generateConversation'),
+                    ...aiTelemetry('mistral.generateConversation', options.telemetry),
                 });
                 return finishFailure(result.finishReason, this.call(options)) ?? result.text;
             }
@@ -111,7 +111,7 @@ export class MistralService {
             temperature: options.temperature ?? this.defaultTemperature,
             maxOutputTokens: options.maxTokens,
             abortSignal: options.signal,
-            ...aiTelemetry('mistral.streamText'),
+            ...aiTelemetry('mistral.streamText', options.telemetry),
         }).fullStream);
     }
     /**
@@ -125,7 +125,7 @@ export class MistralService {
             temperature: options.temperature ?? this.defaultTemperature,
             maxOutputTokens: options.maxTokens,
             abortSignal: options.signal,
-            ...aiTelemetry('mistral.streamConversation'),
+            ...aiTelemetry('mistral.streamConversation', options.telemetry),
         }).fullStream);
     }
     /** The names and signal of one call, for the failure boundary. */

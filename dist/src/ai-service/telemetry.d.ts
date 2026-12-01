@@ -4,7 +4,7 @@
  * Since AI SDK 7 the `ai` package no longer emits OpenTelemetry spans itself:
  * a call is traced only when an `@ai-sdk/otel` integration receives its
  * lifecycle events. That integration emits `gen_ai.*` spans (model, token
- * usage, and — with `recordInputs`/`recordOutputs` — the prompt + completion).
+ * usage, and — only with `recordInputs`/`recordOutputs` — the prompt + completion).
  * Rather than stamp that wiring across every call site, this single helper
  * centralizes the policy and is spread into the provider-neutral
  * `LanguageModelAdapter`.
@@ -22,22 +22,28 @@
  * On by default. The integration reports to the global OpenTelemetry tracer provider, so spans
  * appear exactly when the app has registered one (an in-process tracer counts; no OTLP endpoint is
  * needed) and cost nothing more than no-op calls when it has not. `AI_TELEMETRY=off` turns it off:
- * the helper then returns an empty object and the SDK call is untouched. The recorded
- * inputs/outputs are exactly what makes a silent mid-chain generation failure visible in the
- * trace instead of a guessing game.
+ * the helper then returns an empty object and the SDK call is untouched.
+ *
+ * Prompts and model output are NOT recorded by default (A-36: prompts and model output are not
+ * collected unless the app opts in). The spans still carry the model, the function id, token usage
+ * and the finish reason. An app opts in with `AI_TELEMETRY_RECORD_CONTENT=on`, for example to see
+ * which prompt a silent mid-chain generation failure got.
  */
 import type { TelemetryOptions } from 'ai';
+import type { GenerateOptions } from './types.js';
 /**
- * Build the `telemetry` fragment for an AI SDK call, or `{}` when `AI_TELEMETRY=off`. Spread the result into the call options:
+ * Build the `telemetry` fragment for an AI SDK call, or `{}` when `AI_TELEMETRY=off`. Prompts and model output
+ * are recorded only with `AI_TELEMETRY_RECORD_CONTENT=on`. Spread the result into the call options:
  *
  * ```ts
  * await generateText({ model, prompt, ...aiTelemetry('ollama.generateText') });
  * ```
  *
- * @param functionId stable label for this generation, surfaced on the span so
+ * @param defaultFunctionId stable label for this generation, surfaced on the span so
  *   backends can group runs (e.g. `ollama.generateStructuredData`).
+ * @param telemetry the caller's `GenerateOptions.telemetry`; its `functionId` replaces the default.
  */
-export declare function aiTelemetry(functionId?: string): {
+export declare function aiTelemetry(defaultFunctionId?: string, telemetry?: GenerateOptions['telemetry']): {
     telemetry: TelemetryOptions;
 } | Record<string, never>;
 //# sourceMappingURL=telemetry.d.ts.map

@@ -1,0 +1,3 @@
+/** The kinds of generation a request asks for; one list feeds the types and the response schema. */
+export const GENERATION_TYPES = ['text', 'structured', 'stream'];
+//# sourceMappingURL=generation-types.js.map

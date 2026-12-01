@@ -67,7 +67,7 @@ export class GroqService {
                     maxOutputTokens: options.maxTokens,
                     maxRetries: options.maxRetries ?? this.defaultMaxRetries,
                     abortSignal: options.signal,
-                    ...aiTelemetry('groq.generateText'),
+                    ...aiTelemetry('groq.generateText', options.telemetry),
                 });
                 return finishFailure(result.finishReason, this.call(options)) ?? result.text;
             }
@@ -93,7 +93,7 @@ export class GroqService {
                     maxOutputTokens: options.maxTokens,
                     maxRetries: options.maxRetries ?? this.defaultMaxRetries,
                     abortSignal: options.signal,
-                    ...aiTelemetry('groq.generateConversation'),
+                    ...aiTelemetry('groq.generateConversation', options.telemetry),
                 });
                 return finishFailure(result.finishReason, this.call(options)) ?? result.text;
             }
@@ -115,7 +115,7 @@ export class GroqService {
             temperature: options.temperature ?? this.defaultTemperature,
             maxOutputTokens: options.maxTokens,
             abortSignal: options.signal,
-            ...aiTelemetry('groq.streamText'),
+            ...aiTelemetry('groq.streamText', options.telemetry),
         }).fullStream);
     }
     /**
@@ -129,7 +129,7 @@ export class GroqService {
             temperature: options.temperature ?? this.defaultTemperature,
             maxOutputTokens: options.maxTokens,
             abortSignal: options.signal,
-            ...aiTelemetry('groq.streamConversation'),
+            ...aiTelemetry('groq.streamConversation', options.telemetry),
         }).fullStream);
     }
     /** The names and signal of one call, for the failure boundary. */

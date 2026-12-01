@@ -1,8 +1,6 @@
-import { z } from 'zod';
 import type { StandardSchemaV1 } from '@arki/schema';
 import type { RuntimeFailure } from '../../runtime/types.js';
-/** The kinds of generation a request asks for; one list feeds the types and the response schema. */
-declare const GENERATION_TYPES: readonly ['text', 'structured', 'stream'];
+import type { GENERATION_TYPES } from './generation-types.js';
 export type GenerationOptions = {
     type?: (typeof GENERATION_TYPES)[number];
     /** Any Standard Schema for structured generation. The request carries its input JSON Schema as `jsonSchema`. */
@@ -21,21 +19,6 @@ export type GenerationResult = {
     };
     metadata?: Record<string, string | number | boolean>;
 };
-/** A {@link GenerationResult}, the body of a non-stream response. A two-way type test locks it to the type. */
-export declare const generationResultSchema: z.ZodObject<{
-    content: z.ZodUnion<readonly [z.ZodString, z.ZodRecord<z.ZodString, z.ZodUnknown>]>;
-    type: z.ZodEnum<{
-        stream: "stream";
-        structured: "structured";
-        text: "text";
-    }>;
-    usage: z.ZodOptional<z.ZodObject<{
-        promptTokens: z.ZodNumber;
-        completionTokens: z.ZodNumber;
-        totalTokens: z.ZodNumber;
-    }, z.core.$strip>>;
-    metadata: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean]>>>;
-}, z.core.$strip>;
 export type UseAIGenerationOptions = {
     apiEndpoint?: string;
     defaultOptions?: GenerationOptions;
@@ -59,5 +42,4 @@ export type UseAIGenerationReturn = {
  * Hook for AI content generation
  */
 export declare function useAIGeneration(options?: UseAIGenerationOptions): UseAIGenerationReturn;
-export {};
 //# sourceMappingURL=useAIGeneration.d.ts.map

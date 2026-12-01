@@ -1,5 +1,5 @@
 import { spaceId } from '@arki/embeddings';
-import { isFailure } from '@arki/failure';
+import { isFailure, isFault } from '@arki/failure';
 import { debugVector } from '../debug.js';
 import { VectorStoreUnavailable } from '../failures.js';
 import { failSpan, observeAi } from '../observe.js';
@@ -16,8 +16,10 @@ export const ROW_CAP_PER_RUN = 50;
 export function runVectorReconciliation(deps, caps = {}) {
     return observeAi('ai.reconcile', async (span) => {
         let firstFailureCode;
-        const counts = await reconcile(deps, caps, code => {
-            firstFailureCode ??= code;
+        let faulted = false;
+        const counts = await reconcile(deps, caps, failure => {
+            firstFailureCode ??= failure.code;
+            faulted ||= isFault(failure);
         });
         span.setAttributes({
             'ai.reconcile.tombstones_drained': counts.tombstonesDrained,
@@ -26,8 +28,13 @@ export function runVectorReconciliation(deps, caps = {}) {
             'ai.reconcile.retracted': counts.retracted,
             'ai.reconcile.failed': counts.failed,
         });
-        if (firstFailureCode !== undefined)
-            failSpan(span, firstFailureCode);
+        // `failure.code` is the first failure's; the status is error only when some failure was a fault.
+        if (firstFailureCode !== undefined) {
+            if (faulted)
+                failSpan(span, firstFailureCode);
+            else
+                span.setAttribute('failure.code', firstFailureCode);
+        }
         return counts;
     });
 }
@@ -45,7 +52,7 @@ async function reconcile(deps, caps, onFailure) {
     /** Count one failed unit of work and tell the span. */
     function recordFailure(failure, units) {
         counts.failed += units;
-        onFailure(failure.code);
+        onFailure(failure);
     }
     // ── Phase A: tombstone drain — first, and gating ──
     const tombstones = await deps.tombstones.list(tombstoneCap);

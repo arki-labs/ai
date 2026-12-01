@@ -17,6 +17,7 @@ import { RateLimited } from '../failures.js';
 import { modelSchema } from './model-schema.js';
 import { finishFailure, providerFailure, readTextParts } from './provider-failure.js';
 import { aiTelemetry } from './telemetry.js';
+import type { GenerateOptions } from './types.js';
 import { rateLimiters } from '../utils/rate-limiter.js';
 import { validateInput } from './validate-input.js';
 import { aiServiceConfigSchema } from '../validation-schemas.js';
@@ -39,6 +40,7 @@ type AnthropicStreamOptions = {
   temperature?: number;
   systemPrompt?: string | SystemPart[];
   signal?: AbortSignal;
+  telemetry?: GenerateOptions['telemetry'];
   onStart?: () => void;
   onToken?: (chunk: string) => void;
   onComplete?: (text: string) => void;
@@ -64,6 +66,26 @@ function buildSystemParam(systemPrompt: string | SystemPart[] | undefined): stri
   }));
 }
 
+/**
+ * Model-id prefixes of the Claude models that reject `temperature`, `top_p` and `top_k`
+ * (the API answers 400 for any non-default value). Source: claude-api skill, thinking and
+ * effort table (Fable/Mythos 5.x, Opus 5.5/5/4.8/4.7, Sonnet 5.5/5, Haiku 5.5). A prefix also
+ * covers later ids of the same family, such as `claude-opus-5-5`.
+ */
+const SAMPLING_REJECTED_MODEL_PREFIXES = [
+  'claude-fable-5',
+  'claude-mythos-5',
+  'claude-opus-5',
+  'claude-opus-4-8',
+  'claude-opus-4-7',
+  'claude-sonnet-5',
+  'claude-haiku-5',
+] as const;
+
+function acceptsSampling(model: string): boolean {
+  return !SAMPLING_REJECTED_MODEL_PREFIXES.some((prefix) => model.startsWith(prefix));
+}
+
 export class AnthropicService {
   readonly name = 'anthropic';
   private model: string;
@@ -87,6 +109,23 @@ export class AnthropicService {
   }
 
   /**
+   * The `temperature` to send: the per-call value, else the service default. `undefined` for a
+   * model that rejects sampling parameters, so the request keeps the model's own sampling. An
+   * explicit per-call value is dropped with a debug log instead of failing the request.
+   */
+  private temperatureFor(requested: number | undefined): number | undefined {
+    if (acceptsSampling(this.model)) return requested ?? this.defaultTemperature;
+
+    if (requested !== undefined) {
+      debugService.debug('[Anthropic] Dropping temperature {temperature}: {model} rejects sampling parameters', {
+        temperature: requested,
+        model: this.model,
+      });
+    }
+    return undefined;
+  }
+
+  /**
    * Generate structured data from a single text prompt.
    *
    * Convenience wrapper over {@link generateStructuredDataFromMessages} that
@@ -102,6 +141,7 @@ export class AnthropicService {
       maxRetries?: number;
       systemPrompt?: string | SystemPart[];
       signal?: AbortSignal;
+      telemetry?: GenerateOptions['telemetry'];
     } = {},
   ): Promise<SchemaOutput<S> | ProviderFailure> {
     return this.generateStructuredDataFromMessages([{ role: 'user', content: prompt }], schema, options);
@@ -118,11 +158,12 @@ export class AnthropicService {
       maxRetries?: number;
       systemPrompt?: string | SystemPart[];
       signal?: AbortSignal;
+      telemetry?: GenerateOptions['telemetry'];
     } = {},
   ): Promise<SchemaOutput<S> | ProviderFailure> {
     debugService.debug('[Anthropic] Generating structured data (messages: {messages}, temperature: {temperature})', {
       messages: messages.length,
-      temperature: options.temperature ?? this.defaultTemperature,
+      temperature: this.temperatureFor(options.temperature),
     });
 
     const system = buildSystemParam(options.systemPrompt);
@@ -137,9 +178,9 @@ export class AnthropicService {
           messages,
           output: Output.object({ schema: modelSchema(schema, 'Anthropic structured generation') }),
           maxRetries: options.maxRetries ?? this.defaultMaxRetries,
-          temperature: options.temperature ?? this.defaultTemperature,
+          temperature: this.temperatureFor(options.temperature),
           abortSignal: options.signal,
-          ...aiTelemetry('anthropic.generateStructuredData'),
+          ...aiTelemetry('anthropic.generateStructuredData', options.telemetry),
         });
 
         debugService.debug('[Anthropic] Structured data generated (cache: creation={creation}, read={read})', {
@@ -166,6 +207,7 @@ export class AnthropicService {
       maxRetries?: number;
       systemPrompt?: string;
       signal?: AbortSignal;
+      telemetry?: GenerateOptions['telemetry'];
     } = {},
   ): Promise<string | ProviderFailure> {
     debugService.debug('[Anthropic] Generating text (prompt length: {length})', { length: prompt.length });
@@ -175,10 +217,10 @@ export class AnthropicService {
         model: anthropic(this.model),
         instructions: options.systemPrompt,
         prompt,
-        temperature: options.temperature ?? this.defaultTemperature,
+        temperature: this.temperatureFor(options.temperature),
         maxRetries: options.maxRetries ?? this.defaultMaxRetries,
         abortSignal: options.signal,
-        ...aiTelemetry('anthropic.generateText'),
+        ...aiTelemetry('anthropic.generateText', options.telemetry),
       });
       return this.logged('generateText', finishFailure(result.finishReason, this.call(options)) ?? result.text);
     } catch (error) {
@@ -199,6 +241,7 @@ export class AnthropicService {
       maxRetries?: number;
       systemPrompt?: string | SystemPart[];
       signal?: AbortSignal;
+      telemetry?: GenerateOptions['telemetry'];
     } = {},
   ): Promise<string | ProviderFailure> {
     debugService.debug('[Anthropic] generateConversation (messages: {messages})', { messages: messages.length });
@@ -212,9 +255,9 @@ export class AnthropicService {
           instructions: system,
           messages,
           maxRetries: options.maxRetries ?? this.defaultMaxRetries,
-          temperature: options.temperature ?? this.defaultTemperature,
+          temperature: this.temperatureFor(options.temperature),
           abortSignal: options.signal,
-          ...aiTelemetry('anthropic.generateConversation'),
+          ...aiTelemetry('anthropic.generateConversation', options.telemetry),
         });
 
         return finishFailure(response.finishReason, this.call(options)) ?? response.text;
@@ -256,9 +299,9 @@ export class AnthropicService {
         model: anthropic(this.model),
         instructions: buildSystemParam(options.systemPrompt),
         messages,
-        temperature: options.temperature ?? this.defaultTemperature,
+        temperature: this.temperatureFor(options.temperature),
         abortSignal: options.signal,
-        ...aiTelemetry('anthropic.streamConversation'),
+        ...aiTelemetry('anthropic.streamConversation', options.telemetry),
       });
       chunks = readTextParts(result.fullStream, call);
     } catch (error) {

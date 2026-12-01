@@ -15,6 +15,7 @@ import type { LLMProviderConfig } from '../ai-service/factory.js';
 import type { ProbeOptions } from '../ai-service/probe.js';
 import type { LLMProviderWithUsage } from '../ai-service/types.js';
 import type { VectorSearchProvider } from '../types.js';
+import type { VectorIndex } from '../vector-search/vector-index.js';
 export type VectorIndexPluginOptions<P extends Record<string, unknown>> = {
     /** Collection holding every point of this app. */
     readonly collection: string;
@@ -45,14 +46,14 @@ export type VectorIndexPluginOptions<P extends Record<string, unknown>> = {
 export declare function vectorIndex<P extends Record<string, unknown>>(options: VectorIndexPluginOptions<P>): Omit<import("@arki/dot/unit").Unit<import("@arki/dot/unit").WireNeeds<import("@arki/dot/unit").EmptyShape>, import("@arki/dot/unit").ProvidedValues<{
     vectorIndex: import("@arki/failure").Failure<"env.invalid_environment", {
         report: string;
-    }> | import("../index.js").VectorIndex<P> | {
+    }> | VectorIndex<P> | {
         provider: null;
         durable: false;
     };
 }>, import("@arki/dot/unit").EmptyShape, "vectorIndex", import("@arki/dot/unit").EmptyOwnership, import("@arki/dot/unit").EmptyPhases>, "factories" | "hooks" | "logging"> & import("@arki/dot/unit").LoggingSlot<import("@arki/dot/unit").DotLoggingHandle<undefined>> & import("@arki/dot/unit").FactoryContract<import("@arki/dot/unit").ProvidedValues<{
     vectorIndex: import("@arki/failure").Failure<"env.invalid_environment", {
         report: string;
-    }> | import("../index.js").VectorIndex<P> | {
+    }> | VectorIndex<P> | {
         provider: null;
         durable: false;
     };
@@ -60,7 +61,7 @@ export declare function vectorIndex<P extends Record<string, unknown>>(options: 
     readonly factories: {
         readonly vectorIndex: (ctx: never) => import("@arki/failure").Failure<"env.invalid_environment", {
             report: string;
-        }> | import("../index.js").VectorIndex<P> | {
+        }> | VectorIndex<P> | {
             provider: null;
             durable: false;
         };
@@ -73,7 +74,7 @@ export declare function vectorIndex<P extends Record<string, unknown>>(options: 
     }, import("@arki/dot/unit").DotConfigureContext> & import("@arki/dot/unit").BootSlot<import("@arki/dot/unit").CtxOf<import("@arki/dot/unit").EmptyShape> & import("@arki/dot/unit").ProvidedValues<{
         vectorIndex: import("@arki/failure").Failure<"env.invalid_environment", {
             report: string;
-        }> | import("../index.js").VectorIndex<P> | {
+        }> | VectorIndex<P> | {
             provider: null;
             durable: false;
         };

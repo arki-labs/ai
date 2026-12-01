@@ -24,6 +24,8 @@ export function vectorIndex(options) {
         name: 'vectorIndex',
         provides: {
             // A bad QDRANT_* value is returned as InvalidEnvironment, which fails the boot.
+            // `VectorIndex` is named from its own module so the emitted `.d.ts` does not import the root entry,
+            // which re-exports Zod schemas (TYPES_E001).
             vectorIndex: () => {
                 const chosen = typeof options.space === 'function' ? options.space() : options.space;
                 if (chosen === null)
